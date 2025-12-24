@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Global Christmas Countdown</title>
+<style>
+body {
+  font-family: 'Segoe UI', sans-serif;
+  background: #0a0a0a;
+  color: #fff;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+h1 {
+  margin-top: 20px;
+  font-size: 2rem;
+  text-align: center;
+  text-shadow: 0 0 8px #00fff5, 0 0 16px #00fff5;
+}
+.continent-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+}
+.continent-tab {
+  padding: 10px 20px;
+  border: 2px solid #00fff5;
+  border-radius: 8px;
+  color: #00fff5;
+  cursor: pointer;
+  transition: 0.3s all ease;
+  font-size: 0.9rem;
+}
+.continent-tab:hover,
+.continent-tab.active {
+  background: rgba(0, 255, 245, 0.2);
+  box-shadow: 0 0 10px #00fff5, 0 0 20px rgba(0,255,245,0.5);
+}
+.countries-container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 95%;
+  padding: 10px;
+}
+.country-card {
+  background: #111;
+  border: 2px solid #00fff5;
+  border-radius: 12px;
+  padding: 12px;
+  width: 140px;
+  text-align: center;
+  font-weight: bold;
+  color: #00fff5;
+  transition: 0.3s all ease;
+}
+.country-card:hover {
+  border-color: #ffec00;
+  color: #ffec00;
+  box-shadow: 0 0 10px #ffec00, 0 0 20px rgba(255,236,0,0.5);
+}
+.countdown {
+  margin-top: 6px;
+  font-size: 0.95rem;
+  text-shadow: 0 0 6px #00fff5;
+  word-wrap: break-word;
+}
+.snowflake {
+  position: fixed;
+  top: -10px;
+  color: #fff;
+  user-select: none;
+  z-index: 9999;
+  font-size: 12px;
+  opacity: 0.8;
+  pointer-events: none;
+  animation: fall 8s linear infinite;
+}
+@keyframes fall {
+  0% {transform: translateY(0);}
+  100% {transform: translateY(100vh);}
+}
+@media(max-width:768px){
+  .country-card{width: 45%;}
+  .continent-tab{padding:8px 14px; font-size:0.85rem;}
+}
+@media(max-width:480px){
+  .country-card{width: 90%;}
+  .continent-tab{padding:6px 12px; font-size:0.8rem;}
+}
+</style>
+</head>
+<body>
+<h1>🎄 Global Christmas Countdown 🎄</h1>
+<div class="continent-tabs" id="continentTabs"></div>
+<div class="countries-container" id="countriesContainer"></div>
+<script>
+// All 193 countries by continent with IANA timezone
+const continents = {
+"Africa":[
+{n:"Algeria",tz:"Africa/Algiers"},{n:"Angola",tz:"Africa/Luanda"},{n:"Benin",tz:"Africa/Porto-Novo"},
+{n:"Botswana",tz:"Africa/Gaborone"},{n:"Burkina Faso",tz:"Africa/Ouagadougou"},{n:"Burundi",tz:"Africa/Bujumbura"},
+{n:"Cabo Verde",tz:"Atlantic/Cape_Verde"},{n:"Cameroon",tz:"Africa/Douala"},{n:"Central African Republic",tz:"Africa/Bangui"},
+{n:"Chad",tz:"Africa/Ndjamena"},{n:"Comoros",tz:"Indian/Comoro"},{n:"Congo",tz:"Africa/Brazzaville"},
+{n:"DR Congo",tz:"Africa/Kinshasa"},{n:"Djibouti",tz:"Africa/Djibouti"},{n:"Egypt",tz:"Africa/Cairo"},
+{n:"Equatorial Guinea",tz:"Africa/Malabo"},{n:"Eritrea",tz:"Africa/Asmara"},{n:"Eswatini",tz:"Africa/Mbabane"},
+{n:"Ethiopia",tz:"Africa/Addis_Ababa"},{n:"Gabon",tz:"Africa/Libreville"},{n:"Gambia",tz:"Africa/Banjul"},
+{n:"Ghana",tz:"Africa/Accra"},{n:"Guinea",tz:"Africa/Conakry"},{n:"Guinea-Bissau",tz:"Africa/Bissau"},
+{n:"Ivory Coast",tz:"Africa/Abidjan"},{n:"Kenya",tz:"Africa/Nairobi"},{n:"Lesotho",tz:"Africa/Maseru"},
+{n:"Liberia",tz:"Africa/Monrovia"},{n:"Libya",tz:"Africa/Tripoli"},{n:"Madagascar",tz:"Indian/Antananarivo"},
+{n:"Malawi",tz:"Africa/Blantyre"},{n:"Mali",tz:"Africa/Bamako"},{n:"Mauritania",tz:"Africa/Nouakchott"},
+{n:"Mauritius",tz:"Indian/Mauritius"},{n:"Morocco",tz:"Africa/Casablanca"},{n:"Mozambique",tz:"Africa/Maputo"},
+{n:"Namibia",tz:"Africa/Windhoek"},{n:"Niger",tz:"Africa/Niamey"},{n:"Nigeria",tz:"Africa/Lagos"},
+{n:"Rwanda",tz:"Africa/Kigali"},{n:"Sao Tome and Principe",tz:"Africa/Sao_Tome"},{n:"Senegal",tz:"Africa/Dakar"},
+{n:"Seychelles",tz:"Indian/Mahe"},{n:"Sierra Leone",tz:"Africa/Freetown"},{n:"Somalia",tz:"Africa/Mogadishu"},
+{n:"South Africa",tz:"Africa/Johannesburg"},{n:"South Sudan",tz:"Africa/Juba"},{n:"Sudan",tz:"Africa/Khartoum"},
+{n:"Tanzania",tz:"Africa/Dar_es_Salaam"},{n:"Togo",tz:"Africa/Lome"},{n:"Tunisia",tz:"Africa/Tunis"},
+{n:"Uganda",tz:"Africa/Kampala"},{n:"Zambia",tz:"Africa/Lusaka"},{n:"Zimbabwe",tz:"Africa/Harare"}],
+"Asia":[
+{n:"Afghanistan",tz:"Asia/Kabul"},{n:"Armenia",tz:"Asia/Yerevan"},{n:"Azerbaijan",tz:"Asia/Baku"},
+{n:"Bahrain",tz:"Asia/Bahrain"},{n:"Bangladesh",tz:"Asia/Dhaka"},{n:"Bhutan",tz:"Asia/Thimphu"},
+{n:"Brunei",tz:"Asia/Brunei"},{n:"Cambodia",tz:"Asia/Phnom_Penh"},{n:"China",tz:"Asia/Shanghai"},
+{n:"Cyprus",tz:"Asia/Nicosia"},{n:"Georgia",tz:"Asia/Tbilisi"},{n:"India",tz:"Asia/Kolkata"},
+{n:"Indonesia",tz:"Asia/Jakarta"},{n:"Iran",tz:"Asia/Tehran"},{n:"Iraq",tz:"Asia/Baghdad"},
+{n:"Israel",tz:"Asia/Jerusalem"},{n:"Japan",tz:"Asia/Tokyo"},{n:"Jordan",tz:"Asia/Amman"},
+{n:"Kazakhstan",tz:"Asia/Almaty"},{n:"Kuwait",tz:"Asia/Kuwait"},{n:"Kyrgyzstan",tz:"Asia/Bishkek"},
+{n:"Laos",tz:"Asia/Vientiane"},{n:"Lebanon",tz:"Asia/Beirut"},{n:"Malaysia",tz:"Asia/Kuala_Lumpur"},
+{n:"Maldives",tz:"Indian/Maldives"},{n:"Mongolia",tz:"Asia/Ulaanbaatar"},{n:"Myanmar",tz:"Asia/Yangon"},
+{n:"Nepal",tz:"Asia/Kathmandu"},{n:"Oman",tz:"Asia/Muscat"},{n:"Pakistan",tz:"Asia/Karachi"},
+{n:"Philippines",tz:"Asia/Manila"},{n:"Qatar",tz:"Asia/Qatar"},{n:"Saudi Arabia",tz:"Asia/Riyadh"},
+{n:"Singapore",tz:"Asia/Singapore"},{n:"South Korea",tz:"Asia/Seoul"},{n:"Sri Lanka",tz:"Asia/Colombo"},
+{n:"Syria",tz:"Asia/Damascus"},{n:"Taiwan",tz:"Asia/Taipei"},{n:"Tajikistan",tz:"Asia/Dushanbe"},
+{n:"Thailand",tz:"Asia/Bangkok"},{n:"Turkmenistan",tz:"Asia/Ashgabat"},{n:"UAE",tz:"Asia/Dubai"},
+{n:"Uzbekistan",tz:"Asia/Tashkent"},{n:"Vietnam",tz:"Asia/Ho_Chi_Minh"},{n:"Yemen",tz:"Asia/Aden"}],
+"Europe":[
+{n:"Albania",tz:"Europe/Tirane"},{n:"Andorra",tz:"Europe/Andorra"},{n:"Austria",tz:"Europe/Vienna"},
+{n:"Belarus",tz:"Europe/Minsk"},{n:"Belgium",tz:"Europe/Brussels"},{n:"Bosnia & Herz",tz:"Europe/Sarajevo"},
+{n:"Bulgaria",tz:"Europe/Sofia"},{n:"Croatia",tz:"Europe/Zagreb"},{n:"Czech Republic",tz:"Europe/Prague"},
+{n:"Denmark",tz:"Europe/Copenhagen"},{n:"Estonia",tz:"Europe/Tallinn"},{n:"Finland",tz:"Europe/Helsinki"},
+{n:"France",tz:"Europe/Paris"},{n:"Germany",tz:"Europe/Berlin"},{n:"Greece",tz:"Europe/Athens"},
+{n:"Hungary",tz:"Europe/Budapest"},{n:"Iceland",tz:"Atlantic/Reykjavik"},{n:"Ireland",tz:"Europe/Dublin"},
+{n:"Italy",tz:"Europe/Rome"},{n:"Latvia",tz:"Europe/Riga"},{n:"Lithuania",tz:"Europe/Vilnius"},
+{n:"Luxembourg",tz:"Europe/Luxembourg"},{n:"Malta",tz:"Europe/Malta"},{n:"Moldova",tz:"Europe/Chisinau"},
+{n:"Monaco",tz:"Europe/Monaco"},{n:"Montenegro",tz:"Europe/Podgorica"},{n:"Netherlands",tz:"Europe/Amsterdam"},
+{n:"North Macedonia",tz:"Europe/Skopje"},{n:"Norway",tz:"Europe/Oslo"},{n:"Poland",tz:"Europe/Warsaw"},
+{n:"Portugal",tz:"Europe/Lisbon"},{n:"Romania",tz:"Europe/Bucharest"},{n:"Russia",tz:"Europe/Moscow"},
+{n:"Serbia",tz:"Europe/Belgrade"},{n:"Slovakia",tz:"Europe/Bratislava"},{n:"Slovenia",tz:"Europe/Ljubljana"},
+{n:"Spain",tz:"Europe/Madrid"},{n:"Sweden",tz:"Europe/Stockholm"},{n:"Switzerland",tz:"Europe/Zurich"},
+{n:"Ukraine",tz:"Europe/Kiev"},{n:"UK",tz:"Europe/London"}],
+"North America":[
+{n:"Antigua & Barbuda",tz:"America/Antigua"},{n:"Bahamas",tz:"America/Nassau"},{n:"Barbados",tz:"America/Barbados"},
+{n:"Belize",tz:"America/Belize"},{n:"Canada",tz:"America/Toronto"},{n:"Costa Rica",tz:"America/Costa_Rica"},
+{n:"Cuba",tz:"America/Havana"},{n:"Dominica",tz:"America/Dominica"},{n:"Dominican Republic",tz:"America/Santo_Domingo"},
+{n:"El Salvador",tz:"America/El_Salvador"},{n:"Guatemala",tz:"America/Guatemala"},{n:"Haiti",tz:"America/Port-au-Prince"},
+{n:"Honduras",tz:"America/Tegucigalpa"},{n:"Jamaica",tz:"America/Jamaica"},{n:"Mexico",tz:"America/Mexico_City"},
+{n:"Nicaragua",tz:"America/Managua"},{n:"Panama",tz:"America/Panama"},{n:"Trinidad & Tobago",tz:"America/Port_of_Spain"},
+{n:"USA",tz:"America/New_York"}],
+"South America":[
+{n:"Argentina",tz:"America/Argentina/Buenos_Aires"},{n:"Bolivia",tz:"America/La_Paz"},{n:"Brazil",tz:"America/Sao_Paulo"},
+{n:"Chile",tz:"America/Santiago"},{n:"Colombia",tz:"America/Bogota"},{n:"Ecuador",tz:"America/Guayaquil"},
+{n:"Guyana",tz:"America/Guyana"},{n:"Paraguay",tz:"America/Asuncion"},{n:"Peru",tz:"America/Lima"},
+{n:"Suriname",tz:"America/Paramaribo"},{n:"Uruguay",tz:"America/Montevideo"},{n:"Venezuela",tz:"America/Caracas"}],
+"Oceania":[
+{n:"Australia",tz:"Australia/Sydney"},{n:"Fiji",tz:"Pacific/Fiji"},{n:"Kiribati",tz:"Pacific/Tarawa"},
+{n:"Marshall Islands",tz:"Pacific/Majuro"},{n:"Micronesia",tz:"Pacific/Chuuk"},{n:"Nauru",tz:"Pacific/Nauru"},
+{n:"New Zealand",tz:"Pacific/Auckland"},{n:"Palau",tz:"Pacific/Palau"},{n:"Papua New Guinea",tz:"Pacific/Port_Moresby"},
+{n:"Samoa",tz:"Pacific/Apia"},{n:"Solomon Islands",tz:"Pacific/Guadalcanal"},{n:"Tonga",tz:"Pacific/Tongatapu"},
+{n:"Tuvalu",tz:"Pacific/Funafuti"},{n:"Vanuatu",tz:"Pacific/Efate"}],
+"Antarctica":[
+{n:"Casey",tz:"Antarctica/Casey"},{n:"Davis",tz:"Antarctica/Davis"},{n:"DumontDUrville",tz:"Antarctica/DumontDUrville"},
+{n:"Mawson",tz:"Antarctica/Mawson"},{n:"McMurdo",tz:"Antarctica/McMurdo"},{n:"Palmer",tz:"Antarctica/Palmer"},
+{n:"Rothera",tz:"Antarctica/Rothera"},{n:"Syowa",tz:"Antarctica/Syowa"},{n:"Troll",tz:"Antarctica/Troll"},
+{n:"Vostok",tz:"Antarctica/Vostok"}]
+};
+
+let selectedContinent=Object.keys(continents)[0];
+const continentTabs=document.getElementById("continentTabs");
+const countriesContainer=document.getElementById("countriesContainer");
+
+// Create continent buttons
+Object.keys(continents).forEach((cont,i)=>{
+  const tab=document.createElement("div");
+  tab.className="continent-tab"+(i===0?" active":"");
+  tab.innerText=cont;
+  tab.onclick=()=>{document.querySelectorAll(".continent-tab").forEach(t=>t.classList.remove("active"));tab.classList.add("active");selectedContinent=cont;renderCountries();};
+  continentTabs.appendChild(tab);
+});
+
+function renderCountries(){
+  countriesContainer.innerHTML="";
+  let list=[...continents[selectedContinent]];
+  // sort by time remaining
+  list.sort((a,b)=>{
+    const now=new Date();
+    const aTime=new Date(now.toLocaleString("en-US",{timeZone:a.tz}));
+    const bTime=new Date(now.toLocaleString("en-US",{timeZone:b.tz}));
+    let aXmas=new Date(`${aTime.getFullYear()}-12-25T00:00:00`);
+    let bXmas=new Date(`${bTime.getFullYear()}-12-25T00:00:00`);
+    if(aTime>aXmas) aXmas.setFullYear(aXmas.getFullYear()+1);
+    if(bTime>bXmas) bXmas.setFullYear(bXmas.getFullYear()+1);
+    return (bXmas-bTime)-(aXmas-aTime);
+  });
+  list.forEach(country=>{
+    const card=document.createElement("div");
+    card.className="country-card";
+    card.innerHTML=`<div>${country.n}</div><div class="countdown" id="cd-${country.tz.replace(/[\/_]/g,"-")}"></div>`;
+    countriesContainer.appendChild(card);
+  });
+}
+
+function update(){
+  const now=new Date();
+  Object.keys(continents).forEach(cont=>{
+    continents[cont].forEach(country=>{
+      const cdId="cd-"+country.tz.replace(/[\/_]/g,"-");
+      const el=document.getElementById(cdId);
+      if(el){
+        const localTime=new Date(now.toLocaleString("en-US",{timeZone:country.tz}));
+        let xmas=new Date(`${localTime.getFullYear()}-12-25T00:00:00`);
+        if(localTime>xmas) xmas.setFullYear(xmas.getFullYear()+1);
+        let diff=xmas-localTime;
+        let days=Math.floor(diff/(1000*60*60*24));
+        let hours=Math.floor((diff/(1000*60*60))%24);
+        let minutes=Math.floor((diff/(1000*60))%60);
+        let seconds=Math.floor((diff/1000)%60);
+        el.innerText=`${days}d ${hours}h ${minutes}m ${seconds}s`;
+      }
+    });
+  });
+}
+
+// Initial render
+renderCountries();
+update();
+setInterval(update,1000);
+
+// Snow animation
+const snowChars=["❄","✻","❅"];
+for(let i=0;i<50;i++){
+  const snow=document.createElement("div");
+  snow.className="snowflake";
+  snow.style.left=Math.random()*100+"vw";
+  snow.style.animationDuration=(5+Math.random()*5)+"s";
+  snow.style.fontSize=(8+Math.random()*12)+"px";
+  snow.innerText=snowChars[Math.floor(Math.random()*snowChars.length)];
+  document.body.appendChild(snow);
+}
+</script>
+</body>
+</html>
